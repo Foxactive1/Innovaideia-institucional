@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Termos de Uso | InNovaIdeia Assessoria em Tecnologia{% endblock %}
+{% block meta_description %}Termos de uso do site institucional da InNovaIdeia Assessoria em Tecnologia, de Franca/SP.{% endblock %}
+
+{% block content %}
+    {% with titulo='Termos de Uso' %}{% include 'components/page_header.html' %}{% endwith %}
+    <section class="inv-section">
+        <div class="container inv-legal">
+            <p class="inv-sub">Última atualização: dezembro de 2026.</p>
+
+            <h2>Uso do site</h2>
+            <p>Este site apresenta a InNovaIdeia Assessoria em Tecnologia, seus serviços e projetos. Ao navegar e usar o formulário de contato, você concorda com estes termos e com a nossa <a href="{{ url_for('privacidade') }}">Política de Privacidade</a>.</p>
+
+            <h2>Conteúdo</h2>
+            <p>Textos, identidade visual e demais conteúdos deste site pertencem à InNovaIdeia e não podem ser reproduzidos sem autorização prévia. Projetos citados podem pertencer aos respectivos clientes ou estar sob licenças próprias, indicadas nos repositórios correspondentes.</p>
+
+            <h2>Orçamentos e propostas</h2>
+            <p>As informações deste site são institucionais e não constituem proposta comercial vinculante. Prazos, valores e escopo de qualquer projeto só valem quando formalizados em proposta ou contrato específico.</p>
+
+            <h2>Links externos</h2>
+            <p>Este site contém links para serviços de terceiros (por exemplo, GitHub, LinkedIn e WhatsApp). Não nos responsabilizamos pelo conteúdo ou pelas práticas de privacidade desses serviços.</p>
+
+            <h2>Disponibilidade</h2>
+            <p>Buscamos manter o site disponível e atualizado, mas não garantimos operação ininterrupta nem ausência de erros. Conteúdos podem ser alterados sem aviso prévio.</p>
+
+            <h2>Legislação</h2>
+            <p>Estes termos são regidos pela legislação brasileira. Dúvidas podem ser enviadas para <a href="mailto:innovaideia2023@gmail.com">innovaideia2023@gmail.com</a>.</p>
+        </div>
+    </section>
+{% endblock %}

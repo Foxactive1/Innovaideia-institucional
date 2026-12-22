@@ -6,7 +6,7 @@
         <div class="inv-indicators-grid">
             {% for item in indicadores %}
             <div class="inv-indicator inv-animate-on-scroll">
-                <span class="inv-num" data-count="{{ item.numero }}">0</span>
+                <span class="inv-num" data-count="{{ item.numero }}" data-suffix="{{ item.sufixo or '' }}">{{ item.numero }}{{ item.sufixo or '' }}</span>
                 <span class="inv-label">{{ item.label }}</span>
             </div>
             {% endfor %}

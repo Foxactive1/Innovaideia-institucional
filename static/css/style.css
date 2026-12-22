@@ -959,3 +959,30 @@ body {
     opacity: 0 !important;
     pointer-events: none !important;
 }
+
+/* ── Páginas legais (privacidade / termos) ─────────────────── */
+.inv-legal {
+    max-width: 820px;
+}
+.inv-legal h2 {
+    font-size: 22px;
+    margin: 36px 0 10px;
+}
+.inv-legal p,
+.inv-legal li {
+    color: var(--steel);
+    font-size: 15px;
+    line-height: 1.8;
+}
+.inv-legal a {
+    color: var(--amber);
+}
+.inv-form-privacy {
+    color: var(--steel);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 14px 0 0;
+}
+.inv-form-privacy a {
+    color: var(--amber);
+}

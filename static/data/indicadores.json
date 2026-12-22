@@ -1,6 +1,6 @@
 [
-    {"numero": 15, "label": "+ anos de mercado"},
-    {"numero": 120, "label": "+ projetos entregues"},
-    {"numero": 25, "label": "+ tecnologias"},
-    {"numero": 100, "label": "% personalizado"}
+    {"numero": 15, "sufixo": "+", "label": "anos de mercado"},
+    {"numero": 120, "sufixo": "+", "label": "projetos entregues"},
+    {"numero": 25, "sufixo": "+", "label": "tecnologias"},
+    {"numero": 100, "sufixo": "%", "label": "personalizado"}
 ]

@@ -64,13 +64,21 @@
     }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
     animElements.forEach(el => observer.observe(el));
 
-    // Counter animation
+    // Counter animation (o valor final já vem renderizado do servidor;
+    // sem JS ou com movimento reduzido, ele permanece como está)
     const counterEls = document.querySelectorAll('.inv-num[data-count]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const counterObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const el = entry.target;
                 const target = parseInt(el.getAttribute('data-count'));
+                const suffix = el.getAttribute('data-suffix') || '';
+                counterObserver.unobserve(el);
+                if (reduceMotion || Number.isNaN(target)) {
+                    el.textContent = target + suffix;
+                    return;
+                }
                 const duration = 1800;
                 const start = performance.now();
 
@@ -78,12 +86,11 @@
                     const elapsed = now - start;
                     const progress = Math.min(elapsed / duration, 1);
                     const eased = 1 - Math.pow(1 - progress, 3);
-                    el.textContent = Math.floor(eased * target) + '+';
+                    el.textContent = Math.floor(eased * target) + suffix;
                     if (progress < 1) requestAnimationFrame(update);
-                    else el.textContent = target + '+';
+                    else el.textContent = target + suffix;
                 }
                 requestAnimationFrame(update);
-                counterObserver.unobserve(el);
             }
         });
     }, { threshold: 0.6 });

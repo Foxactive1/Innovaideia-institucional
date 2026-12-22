@@ -1,3 +1,4 @@
+import hmac
 import json
 import os
 import re
@@ -19,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
 
-_secret = os.environ.get("SECRET_KEY")
+_secret = os.environ.get("SECRET_KEY", "").strip()
 if not _secret:
     _secret = secrets.token_hex(32)
     logger.warning("SECRET_KEY não definida — gerada aleatoriamente.")
@@ -71,6 +72,11 @@ PROJETOS = load_json("projetos.json") or []
 DEPOIMENTOS = load_json("depoimentos.json") or []
 FAQ = load_json("faq.json") or []
 EMPRESA = load_json("empresa.json") or {}
+
+
+def _uma_linha(texto: str) -> str:
+    """Remove quebras de linha de campos que vão para o assunto do e-mail."""
+    return " ".join(texto.replace("\r", " ").replace("\n", " ").split())
 
 
 def validar_email(email: str) -> bool:
@@ -142,6 +148,16 @@ def contato():
     return render_template("contato.html")
 
 
+@app.route("/privacidade")
+def privacidade():
+    return render_template("privacidade.html")
+
+
+@app.route("/termos")
+def termos():
+    return render_template("termos.html")
+
+
 @app.route("/api/indicadores")
 def api_indicadores():
     return jsonify(INDICADORES)
@@ -184,6 +200,16 @@ def api_health():
 @app.route("/api/email-health")
 @limiter.exempt
 def api_email_health():
+    """Diagnóstico da configuração de e-mail, só com token.
+
+    Sem DIAGNOSTIC_TOKEN configurado (ou com token errado) responde 404,
+    para não expor o estado da configuração a visitantes.
+    Uso: curl -H "X-Diagnostic-Token: <token>" https://SEU-DOMINIO/api/email-health
+    """
+    token_esperado = os.environ.get("DIAGNOSTIC_TOKEN", "").strip()
+    token_recebido = request.headers.get("X-Diagnostic-Token", "").strip()
+    if not token_esperado or not hmac.compare_digest(token_recebido, token_esperado):
+        abort(404)
     return jsonify(email_config_status()), 200
 
 
@@ -198,10 +224,10 @@ def api_contato():
     if not isinstance(dados, dict):
         return jsonify({"erro": "Requisição deve conter JSON válido"}), 400
 
-    nome = str(dados.get("nome", "")).strip()
+    nome = _uma_linha(str(dados.get("nome", "")))
     email = str(dados.get("email", "")).strip()
     mensagem = str(dados.get("mensagem", "")).strip()
-    interesse = str(dados.get("interesse", "Consultoria")).strip() or "Consultoria"
+    interesse = _uma_linha(str(dados.get("interesse", "Consultoria"))) or "Consultoria"
     telefone = str(dados.get("telefone", "")).strip()
     empresa = str(dados.get("empresa", "")).strip()
     newsletter = bool(dados.get("newsletter", False))
@@ -260,15 +286,11 @@ def api_contato():
             error_hint,
             exc,
         )
-        safe_detail = str(exc)
-        if len(safe_detail) > 180:
-            safe_detail = safe_detail[:180] + "..."
-
+        # O detalhe da exceção fica só no log; ao visitante vai um código
+        # estável para suporte, sem texto do provedor.
         return jsonify({
             "erro": "Não foi possível enviar sua mensagem agora. Tente novamente em instantes.",
             "codigo": error_hint,
-            "tipo": exc.__class__.__name__,
-            "detalhe": safe_detail,
         }), 502
 
 

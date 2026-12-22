@@ -15,19 +15,19 @@
             <div class="row g-3">
                 <div class="col-md-6">
                     <label for="invNome" class="form-label">Nome *</label>
-                    <input type="text" class="form-control" id="invNome" name="nome" required placeholder="Seu nome completo">
+                    <input type="text" class="form-control" id="invNome" name="nome" required maxlength="120" autocomplete="name" placeholder="Seu nome completo">
                 </div>
                 <div class="col-md-6">
                     <label for="invEmpresa" class="form-label">Empresa</label>
-                    <input type="text" class="form-control" id="invEmpresa" name="empresa" placeholder="Nome da empresa (opcional)">
+                    <input type="text" class="form-control" id="invEmpresa" name="empresa" maxlength="160" autocomplete="organization" placeholder="Nome da empresa (opcional)">
                 </div>
                 <div class="col-md-6">
                     <label for="invTelefone" class="form-label">Telefone *</label>
-                    <input type="tel" class="form-control" id="invTelefone" name="telefone" required placeholder="(16) 99999-9999">
+                    <input type="tel" class="form-control" id="invTelefone" name="telefone" required maxlength="40" autocomplete="tel" placeholder="(16) 99999-9999">
                 </div>
                 <div class="col-md-6">
                     <label for="invEmail" class="form-label">E-mail *</label>
-                    <input type="email" class="form-control" id="invEmail" name="email" required placeholder="seu@email.com">
+                    <input type="email" class="form-control" id="invEmail" name="email" required maxlength="254" autocomplete="email" placeholder="seu@email.com">
                 </div>
                 <div class="col-12">
                     <label for="invServico" class="form-label">Serviço de interesse</label>
@@ -44,13 +44,14 @@
                 </div>
                 <div class="col-12">
                     <label for="invMensagem" class="form-label">Mensagem *</label>
-                    <textarea class="form-control" id="invMensagem" name="mensagem" required placeholder="Descreva seu projeto ou necessidade..."></textarea>
+                    <textarea class="form-control" id="invMensagem" name="mensagem" required maxlength="5000" placeholder="Descreva seu projeto ou necessidade..."></textarea>
                 </div>
                 <div class="col-12">
                     <button type="submit" class="inv-btn-submit">Enviar mensagem</button>
+                    <p class="inv-form-privacy">Ao enviar, você concorda que a InNovaIdeia use os dados informados para responder ao seu contato, conforme a <a href="{{ url_for('privacidade') }}">Política de Privacidade</a>.</p>
                 </div>
             </div>
-            <div class="inv-form-feedback" id="invFormFeedback"></div>
+            <div class="inv-form-feedback" id="invFormFeedback" role="status" aria-live="polite"></div>
         </form>
     </div>
     <div class="col-lg-5">

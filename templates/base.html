@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="{% block meta_description %}InNovaIdeia: desenvolvimento de sistemas sob medida, inteligência artificial e automação empresarial em Franca/SP. Consultoria tecnológica para empresas.{% endblock %}">
-    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="robots" content="{% block meta_robots %}index, follow, max-image-preview:large{% endblock %}">
     <meta name="author" content="InNovaIdeia Assessoria em Tecnologia">
     <meta name="theme-color" content="#0E1F3C">
     <link rel="canonical" href="https://innovaideiainstitucional.vercel.app{{ request.path }}">
@@ -39,7 +39,7 @@
           "name": "InNovaIdeia Assessoria em Tecnologia",
           "url": "https://innovaideiainstitucional.vercel.app/",
           "email": "innovaideia2023@gmail.com",
-          "telephone": "+55-16-99311-7529",
+          "telephone": "+55-16-99311-7529"
         },
         {
           "@type": "ProfessionalService",
