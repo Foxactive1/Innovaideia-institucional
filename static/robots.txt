@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://innovaideia.com.br/sitemap.xml
+Sitemap: https://innovaideiainstitucional.vercel.app/sitemap.xml
