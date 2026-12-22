@@ -1,16 +1,25 @@
 <section class="inv-section" id="projetos" aria-labelledby="projTitle">
     <div class="container">
         <span class="inv-eyebrow-sm">Folha 07 — Portfólio</span>
-        <h2 id="projTitle">Projetos entregues</h2>
-        <p class="inv-sub">Cases reais que mostram nossa capacidade de execução.</p>
+        <h2 id="projTitle">Projetos e soluções</h2>
+        <p class="inv-sub">Conheça plataformas, sistemas e soluções digitais desenvolvidos pela InNovaIdeia.</p>
         <div class="inv-cards-grid">
             {% for projeto in projetos %}
-            <div class="inv-card-serv inv-animate-on-scroll">
-                <i class="{{ projeto.icone }} inv-card-icon"></i>
+            <article class="inv-card-serv inv-animate-on-scroll">
+                <i class="{{ projeto.icone }} inv-card-icon" aria-hidden="true"></i>
                 <h3>{{ projeto.titulo }}</h3>
                 <p>{{ projeto.descricao }}</p>
-                <span class="inv-chip">{{ projeto.tags|join(' · ') }}</span>
-            </div>
+                {% if projeto.status %}
+                <span class="inv-chip">{{ projeto.status }}</span>
+                {% endif %}
+                <p class="inv-project-tags"><span class="inv-chip">{{ projeto.tags|join(' · ') }}</span></p>
+                {% if projeto.url %}
+                <a href="{{ projeto.url }}" target="_blank" rel="noopener noreferrer" aria-label="Ver código-fonte de {{ projeto.titulo }}">Repositório GitHub</a>
+                {% endif %}
+                {% if projeto.demo %}
+                <a href="{{ projeto.demo }}" target="_blank" rel="noopener noreferrer" aria-label="Acessar demonstração de {{ projeto.titulo }}">Ver demonstração</a>
+                {% endif %}
+            </article>
             {% endfor %}
         </div>
     </div>
