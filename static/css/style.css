@@ -722,6 +722,27 @@ body {
     border: 1px solid #dc3545;
     color: #f5a3a3;
 }
+.inv-form-feedback p {
+    margin: 0 0 10px;
+}
+.inv-whatsapp-fallback {
+    display: inline-block;
+    max-width: 100%;
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    background: #25D366;
+    color: #0b3d20;
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+.inv-whatsapp-fallback:hover,
+.inv-whatsapp-fallback:focus-visible {
+    background: #1eb856;
+    color: #062b16;
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+}
 
 /* ── Footer ────────────────────────────────────────────────── */
 .inv-footer {
