@@ -1,11 +1,22 @@
+import hashlib
 import hmac
+import io
 import json
 import os
 import re
 import secrets
 import logging
 
-from flask import Flask, render_template, abort, jsonify, request, send_from_directory
+from flask import (
+    Flask,
+    Response,
+    render_template,
+    abort,
+    jsonify,
+    request,
+    send_from_directory,
+    url_for,
+)
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 
@@ -35,6 +46,90 @@ limiter = Limiter(
 )
 
 DATA_DIR = os.path.join(app.static_folder, "data")
+
+# Domínio público atual (produção na Vercel). Ao migrar para domínio
+# próprio, trocar aqui e nas URLs absolutas de base.html/robots/sitemap.
+SITE_URL = "https://innovaideiainstitucional.vercel.app"
+
+# CSP compatível com o que as páginas carregam de verdade:
+# Bootstrap (jsdelivr), Font Awesome (cdnjs), Google Fonts e o
+# favicon em data:. 'unsafe-inline' só em style-src, por causa dos
+# atributos style= dos componentes; script inline não é liberado
+# (o JSON-LD não é executável e não precisa de exceção).
+CONTENT_SECURITY_POLICY = "; ".join([
+    "default-src 'self'",
+    "script-src 'self' https://cdn.jsdelivr.net",
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net "
+    "https://cdnjs.cloudflare.com https://fonts.googleapis.com",
+    "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
+    "img-src 'self' data:",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+])
+
+SECURITY_HEADERS = {
+    "Content-Security-Policy": CONTENT_SECURITY_POLICY,
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
+
+_static_fingerprints = {}
+
+
+def static_url(filename):
+    """URL de asset com fingerprint de conteúdo (?v=hash).
+
+    Permite cache longo/immutable: quando o arquivo muda, a URL muda.
+    """
+    if filename not in _static_fingerprints:
+        path = os.path.join(app.static_folder, filename)
+        try:
+            with open(path, "rb") as f:
+                digest = hashlib.sha256(f.read()).hexdigest()[:10]
+        except OSError:
+            digest = "0"
+        _static_fingerprints[filename] = digest
+    return url_for("static", filename=filename, v=_static_fingerprints[filename])
+
+
+app.jinja_env.globals["static_url"] = static_url
+app.jinja_env.globals["site_url"] = SITE_URL
+
+
+@app.after_request
+def aplicar_headers(response):
+    """Headers de segurança e cache em toda resposta do Flask.
+
+    Na Vercel, /static/* é servido pela borda sem passar pelo Flask;
+    lá quem aplica é o vercel.json (routes com headers). As duas
+    camadas declaram a mesma política.
+    """
+    for nome, valor in SECURITY_HEADERS.items():
+        response.headers.setdefault(nome, valor)
+
+    if request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    elif request.path.startswith("/static/"):
+        if request.args.get("v"):
+            # URL com fingerprint: conteúdo imutável por construção.
+            response.headers["Cache-Control"] = (
+                "public, max-age=31536000, immutable"
+            )
+        else:
+            response.headers["Cache-Control"] = (
+                "public, max-age=3600, must-revalidate"
+            )
+    elif response.mimetype == "text/html":
+        # HTML sempre revalida: deploy novo aparece na hora.
+        response.headers.setdefault(
+            "Cache-Control", "public, max-age=0, must-revalidate"
+        )
+    return response
 
 
 def load_json(filename):
@@ -292,6 +387,52 @@ def api_contato():
             "erro": "Não foi possível enviar sua mensagem agora. Tente novamente em instantes.",
             "codigo": error_hint,
         }), 502
+
+
+@app.route("/og-image.png")
+@limiter.exempt
+def og_image():
+    """Imagem social 1200x630 (og:image/twitter) gerada na hora.
+
+    Gerada por código para não versionar binário; o cache longo na
+    borda/navegador faz o custo ser pago uma vez por período.
+    Identidade: azul-marinho #0E1F3C e dourado #E8A33D do site.
+    """
+    from PIL import Image, ImageDraw, ImageFont
+
+    largura, altura = 1200, 630
+    img = Image.new("RGB", (largura, altura), "#0E1F3C")
+    desenho = ImageDraw.Draw(img)
+    desenho.rectangle([0, altura - 18, largura, altura], fill="#E8A33D")
+    desenho.rounded_rectangle([80, 90, 230, 240], radius=24, fill="#E8A33D")
+
+    def fonte(tamanho):
+        try:
+            return ImageFont.load_default(size=tamanho)
+        except TypeError:  # Pillow antigo, sem tamanho escalável
+            return ImageFont.load_default()
+
+    desenho.text((155, 165), "IN", font=fonte(72), fill="#0E1F3C",
+                 anchor="mm")
+    desenho.text((80, 300), "InNovaIdeia", font=fonte(96), fill="#FFFFFF")
+    desenho.text(
+        (84, 425),
+        "Software sob medida, IA aplicada e APIs",
+        font=fonte(40), fill="#B0C4DE",
+    )
+    desenho.text(
+        (84, 490),
+        "Assessoria em Tecnologia · Franca/SP · desde 2009",
+        font=fonte(34), fill="#E8A33D",
+    )
+
+    buffer = io.BytesIO()
+    img.save(buffer, format="PNG", optimize=True)
+    response = Response(buffer.getvalue(), mimetype="image/png")
+    response.headers["Cache-Control"] = (
+        "public, max-age=86400, stale-while-revalidate=604800"
+    )
+    return response
 
 
 @app.route("/robots.txt")
