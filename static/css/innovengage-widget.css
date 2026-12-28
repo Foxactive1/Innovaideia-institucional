@@ -11,3 +11,11 @@
 .ie-send:disabled{opacity:.6;cursor:wait}.ie-privacy{margin:0;padding:0 12px 12px;color:#b0c4de;font-size:10px;line-height:1.5}.ie-privacy a{color:#e8a33d}
 @media(max-width:480px){.ie-toggle{right:16px;bottom:82px}.ie-panel{right:12px;bottom:150px;height:min(70vh,540px)}}
 @media(prefers-reduced-motion:no-preference){.ie-toggle{transition:transform .2s ease}.ie-toggle:hover{transform:translateY(-3px)}}
+
+.ie-lead-toggle{display:block;margin:0 12px 10px;padding:9px;border:1px solid #e8a33d;border-radius:8px;background:transparent;color:#e8a33d;font-size:12px;font-weight:700;cursor:pointer}
+.ie-lead-form{display:grid;gap:7px;padding:0 12px 10px;max-height:190px;overflow:auto}
+.ie-lead-form[hidden]{display:none}
+.ie-lead-form>input,.ie-lead-form>select{width:100%;min-width:0;border:1px solid #8fa3c466;border-radius:7px;background:#081527;color:#f5f1e8;padding:8px;font-size:12px}
+.ie-check{display:flex;align-items:flex-start;gap:7px;color:#b0c4de;font-size:10px;line-height:1.4}
+.ie-check input{margin-top:2px;accent-color:#e8a33d}
+.ie-lead-form .ie-send{padding:9px;font-size:12px}
