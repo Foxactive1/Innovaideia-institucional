@@ -46,7 +46,7 @@
   leadForm.appendChild(leadName); leadForm.appendChild(leadEmail); leadForm.appendChild(leadPhone); leadForm.appendChild(leadCompany);
   leadForm.appendChild(leadInterest); leadForm.appendChild(privacyLabel); leadForm.appendChild(marketingLabel); leadForm.appendChild(leadSubmit);
   var privacy=el("p",{className:"ie-privacy"});
-  privacy.appendChild(document.createTextNode("Assistente com IA. Evite compartilhar dados sensíveis. "));
+  privacy.appendChild(document.createTextNode("Assistente com IA. Mensagens armazenadas por até 30 dias para atendimento. Evite dados sensíveis. "));
   privacy.appendChild(el("a",{href:"https://innovaideiainstitucional.vercel.app/privacidade",target:"_blank",rel:"noopener"},"Política de Privacidade"));
   panel.appendChild(header); panel.appendChild(messages); panel.appendChild(form); panel.appendChild(leadToggle); panel.appendChild(leadForm); panel.appendChild(privacy);
   root.appendChild(toggle); root.appendChild(panel); document.body.appendChild(root);
@@ -54,7 +54,7 @@
   function setBusy(value){busy=value;input.disabled=value;send.disabled=value;send.textContent=value?"...":"Enviar";}
   function ensureSession(){
     if(sessionId)return Promise.resolve(sessionId);
-    return post("/sessions",{source:"institutional_site"}).then(function(data){sessionId=data.session_id;return sessionId;});
+    return post("/sessions",{source:"institutional_site"}).then(function(data){sessionId=data.session_id;post("/events",{session_id:sessionId,event_type:"widget_opened"}).catch(function(){});return sessionId;});
   }
   function openPanel(){
     panel.hidden=false;toggle.setAttribute("aria-expanded","true");input.focus();
@@ -80,7 +80,7 @@
       company:leadCompany.value,interest:leadInterest.value,privacy_consent:privacyCheck.checked,
       marketing_opt_in:marketingCheck.checked
     });}).then(function(){
-      addMessage("Solicitação recebida! A equipe da InNovaIdeia poderá entrar em contato pelos dados informados.","bot");
+      post("/events",{session_id:sessionId,event_type:"lead_submitted"}).catch(function(){});addMessage("Solicitação recebida! A equipe da InNovaIdeia poderá entrar em contato pelos dados informados.","bot");
       leadForm.reset();leadForm.hidden=true;leadToggle.textContent="Quero solicitar um orçamento";
     }).catch(function(){addMessage("Não foi possível registrar sua solicitação. Confira os dados e tente novamente.","bot");})
       .finally(function(){leadSubmit.disabled=false;leadSubmit.textContent="Enviar solicitação";});
