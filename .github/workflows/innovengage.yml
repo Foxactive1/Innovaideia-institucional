@@ -1,4 +1,4 @@
-name: InNovaEngage API tests
+name: InNovaEngage API tests - final validation
 
 on:
   push:
