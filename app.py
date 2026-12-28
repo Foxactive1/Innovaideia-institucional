@@ -63,7 +63,7 @@ CONTENT_SECURITY_POLICY = "; ".join([
     "https://cdnjs.cloudflare.com https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
     "img-src 'self' data:",
-    "connect-src 'self'",
+    "connect-src 'self' https://innovaengage-api.onrender.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
