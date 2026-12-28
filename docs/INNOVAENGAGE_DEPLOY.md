@@ -15,9 +15,9 @@
 1. Crie um Web Service a partir do repositório e selecione feature/innovengage-ai.
 2. Root Directory: engage_api.
 3. Build: pip install -r requirements.txt
-4. Start: gunicorn --workers 2 --threads 4 --timeout 45 app:app
+4. Start: gunicorn --workers 1 --threads 4 --timeout 45 app:app
 5. Health: /api/v1/health
-6. Configure DATABASE_URL e ADMIN_API_TOKEN como segredos. MODEL_API_KEY é opcional no primeiro deploy; sem chave, o widget usa fallback determinístico.
+6. Configure DATABASE_URL como segredo. Depois do serviço criado, adicione ADMIN_API_TOKEN e, quando disponível, MODEL_API_KEY nas variáveis privadas do Render; sem chave, o widget usa fallback determinístico.
 7. Configure WIDGET_ALLOWED_ORIGINS com o domínio exato do site.
 
 ## Meta Model API
