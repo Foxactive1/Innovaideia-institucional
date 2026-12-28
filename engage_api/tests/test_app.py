@@ -75,3 +75,14 @@ def test_admin_metrics_requires_token(client, monkeypatch):
     assert denied.status_code == 401
     assert allowed.status_code == 200
     assert allowed.get_json()["sessions"] == 0
+
+
+def test_admin_lead_inbox_is_protected(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_API_TOKEN", "test-admin-token")
+    client.post("/api/v1/leads", json={"name": "Cliente Teste", "email": "teste@example.com",
+        "privacy_consent": True, "marketing_opt_in": False})
+    denied = client.get("/api/v1/admin/leads")
+    allowed = client.get("/api/v1/admin/leads", headers={"Authorization": "Bearer test-admin-token"})
+    assert denied.status_code == 401
+    assert allowed.status_code == 200
+    assert allowed.get_json()["leads"][0]["email"] == "teste@example.com"
