@@ -5,7 +5,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_sqlalchemy import SQLAlchemy
 from openai import OpenAI
-from sqlalchemy import desc
+from sqlalchemy import desc, text
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("innovengage")
@@ -128,7 +128,7 @@ def create_app(test_config=None):
     @limiter.exempt
     def health():
         try:
-            db.session.execute(db.text("SELECT 1"))
+            db.session.execute(text("SELECT 1"))
             ready = True
         except Exception:
             db.session.rollback()
@@ -180,7 +180,7 @@ def create_app(test_config=None):
         if not isinstance(data, dict): return jsonify({"error": "invalid_json"}), 400
         name = " ".join(str(data.get("name", "")).split())[:120]
         email = str(data.get("email", "")).strip()[:254]
-        if len(name) < 2 or not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email):
+        if len(name) < 2 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
             return jsonify({"error": "invalid_name_or_email"}), 400
         if data.get("privacy_consent") is not True: return jsonify({"error": "privacy_consent_required"}), 400
         session_id = str(data.get("session_id", "")).strip()
