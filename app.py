@@ -53,7 +53,7 @@ SITE_URL = "https://innovaideiainstitucional.vercel.app"
 
 # CSP compatível com o que as páginas carregam de verdade:
 # Bootstrap (jsdelivr), Font Awesome (cdnjs), Google Fonts e o
-# favicon em data:. 'unsafe-inline' só em style-src, por causa dos
+# favicon em data:. O widget InNovaEngage chama a API Render; 'unsafe-inline' só em style-src, por causa dos
 # atributos style= dos componentes; script inline não é liberado
 # (o JSON-LD não é executável e não precisa de exceção).
 CONTENT_SECURITY_POLICY = "; ".join([
