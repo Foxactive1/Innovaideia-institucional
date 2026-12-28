@@ -218,6 +218,25 @@ def create_app(test_config=None):
         db.session.commit()
         return jsonify({"status": "recorded"}), 201
 
+    @app.get("/api/v1/admin/leads")
+    @limiter.limit("10 per minute")
+    def admin_leads():
+        expected = os.getenv("ADMIN_API_TOKEN", "").strip()
+        supplied = request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+        if not expected or not hmac.compare_digest(supplied, expected):
+            return jsonify({"error": "unauthorized"}), 401
+        try:
+            limit = max(1, min(int(request.args.get("limit", "50")), 100))
+        except ValueError:
+            return jsonify({"error": "invalid_limit"}), 400
+        leads = EngageLead.query.order_by(desc(EngageLead.created_at)).limit(limit).all()
+        return jsonify({"leads": [{
+            "id": lead.id, "name": lead.name, "email": lead.email,
+            "phone": lead.phone, "company": lead.company, "interest": lead.interest,
+            "marketing_opt_in": lead.marketing_opt_in,
+            "created_at": lead.created_at.isoformat(),
+        } for lead in leads]}), 200
+
     @app.get("/api/v1/admin/metrics")
     @limiter.limit("10 per minute")
     def admin_metrics():
