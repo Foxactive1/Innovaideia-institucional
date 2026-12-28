@@ -1,5 +1,5 @@
 import hmac, logging, os, re, uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from flask import Flask, jsonify, request
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -141,6 +141,12 @@ def create_app(test_config=None):
     @limiter.limit("20 per minute")
     def create_session():
         data = request.get_json(silent=True) or {}
+        if not isinstance(data, dict): return jsonify({"error": "invalid_json"}), 400
+        retention_days = max(1, min(int(os.getenv("CHAT_RETENTION_DAYS", "30")), 365))
+        message_cutoff = datetime.now(timezone.utc) - timedelta(days=retention_days)
+        event_cutoff = datetime.now(timezone.utc) - timedelta(days=180)
+        EngageMessage.query.filter(EngageMessage.created_at < message_cutoff).delete(synchronize_session=False)
+        EngageEvent.query.filter(EngageEvent.created_at < event_cutoff).delete(synchronize_session=False)
         session = EngageSession(id=str(uuid.uuid4()), source=str(data.get("source", "institutional_site"))[:80])
         db.session.add(session)
         db.session.commit()
