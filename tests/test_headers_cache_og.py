@@ -45,7 +45,9 @@ def test_html_revalida_e_api_sem_cache(client):
 def test_assets_com_fingerprint_e_cache_immutable(client):
     html = client.get("/").get_data(as_text=True)
     assets = re.findall(r"/static/(?:css|js)/[^\"']+\?v=[0-9a-f]{10}", html)
-    assert len(assets) == 3  # style.css, app.js, contact.js
+    assert len(assets) == 5  # style.css, widget.css, app.js, contact.js, widget.js
+    assert any("innovengage-widget.css" in asset for asset in assets)
+    assert any("innovengage-widget.js" in asset for asset in assets)
     for asset in assets:
         resp = client.get(asset)
         assert resp.status_code == 200
