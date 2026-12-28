@@ -2,7 +2,7 @@ services:
   - type: web
     name: innovaengage-api
     runtime: python
-    plan: starter
+    plan: free
     rootDir: engage_api
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn --workers 2 --threads 4 --timeout 45 app:app
@@ -19,6 +19,8 @@ services:
       - key: MODEL_API_KEY
         sync: false
       - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_API_TOKEN
         sync: false
       - key: WIDGET_ALLOWED_ORIGINS
         value: https://innovaideiainstitucional.vercel.app
