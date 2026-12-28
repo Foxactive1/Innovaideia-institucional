@@ -59,3 +59,19 @@ def test_cors_allowed_origin(client):
 def test_cors_denies_unknown_origin(client):
     response = client.options("/api/v1/sessions", headers={"Origin": "https://evil.example"})
     assert response.status_code == 403
+
+
+def test_event_allowlist(client):
+    sid = make_session(client)
+    ok = client.post("/api/v1/events", json={"session_id": sid, "event_type": "widget_opened"})
+    bad = client.post("/api/v1/events", json={"session_id": sid, "event_type": "arbitrary"})
+    assert ok.status_code == 201
+    assert bad.status_code == 400
+
+def test_admin_metrics_requires_token(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_API_TOKEN", "test-admin-token")
+    denied = client.get("/api/v1/admin/metrics")
+    allowed = client.get("/api/v1/admin/metrics", headers={"Authorization": "Bearer test-admin-token"})
+    assert denied.status_code == 401
+    assert allowed.status_code == 200
+    assert allowed.get_json()["sessions"] == 0
