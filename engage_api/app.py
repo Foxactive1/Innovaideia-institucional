@@ -1,4 +1,4 @@
-import logging, os, re, uuid
+import hmac, logging, os, re, uuid
 from datetime import datetime, timezone
 from flask import Flask, jsonify, request
 from flask_limiter import Limiter
@@ -196,6 +196,35 @@ def create_app(test_config=None):
         db.session.add(lead)
         db.session.commit()
         return jsonify({"status": "received", "lead_id": lead.id}), 201
+
+    @app.post("/api/v1/events")
+    @limiter.limit("30 per minute")
+    def create_event():
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict): return jsonify({"error": "invalid_json"}), 400
+        event_type = str(data.get("event_type", ""))
+        allowed = {"widget_opened", "conversation_started", "lead_submitted", "whatsapp_clicked"}
+        if event_type not in allowed: return jsonify({"error": "invalid_event_type"}), 400
+        session_id = str(data.get("session_id", "")).strip()
+        if session_id and db.session.get(EngageSession, session_id) is None:
+            return jsonify({"error": "invalid_session"}), 400
+        db.session.add(EngageEvent(session_id=session_id or None, event_type=event_type))
+        db.session.commit()
+        return jsonify({"status": "recorded"}), 201
+
+    @app.get("/api/v1/admin/metrics")
+    @limiter.limit("10 per minute")
+    def admin_metrics():
+        expected = os.getenv("ADMIN_API_TOKEN", "").strip()
+        supplied = request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+        if not expected or not hmac.compare_digest(supplied, expected):
+            return jsonify({"error": "unauthorized"}), 401
+        return jsonify({
+            "sessions": db.session.query(db.func.count(EngageSession.id)).scalar() or 0,
+            "leads": db.session.query(db.func.count(EngageLead.id)).scalar() or 0,
+            "marketing_opt_ins": db.session.query(db.func.count(EngageLead.id)).filter_by(marketing_opt_in=True).scalar() or 0,
+            "events": db.session.query(db.func.count(EngageEvent.id)).scalar() or 0,
+        }), 200
 
     @app.errorhandler(429)
     def too_many_requests(_error): return jsonify({"error": "rate_limit_exceeded"}), 429
